@@ -1,0 +1,47 @@
+{% extends "samples/base.html" %}
+{% block title %}{{ sample.barcode }}{% endblock %}
+{% block content %}
+<h1>{{ sample.barcode }}</h1>
+<p>{{ sample.name }}, {{ sample.organism }}, {{ sample.get_sample_type_display }}{% if sample.concentration is not None %}, {{ sample.concentration }} ng/µl{% endif %}</p>
+{% if sample.notes %}<p>{{ sample.notes|linebreaksbr }}</p>{% endif %}
+
+<h2>Status: {{ sample.get_status_display }}</h2>
+<form method="post" action="{% url 'sample-move' sample.pk %}">
+  {% csrf_token %}
+  {% for next in sample.next_statuses %}
+    <button name="status" value="{{ next.value }}">Move to {{ next.label }}</button>
+  {% endfor %}
+</form>
+
+<h2>Sequencing runs</h2>
+<ul>
+  {% for run in sample.runs.all %}
+    <li><a href="{{ run.get_absolute_url }}">{{ run.run_id }}</a>, {{ run.run_date }}</li>
+  {% empty %}
+    <li>Not on a run yet.</li>
+  {% endfor %}
+</ul>
+
+<h2>FASTQ files</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>File</th><th>State</th><th>Reads</th><th>GC %</th><th>Mean quality</th></tr>
+  {% for file in sample.files.all %}
+    <tr>
+      <td><a href="{{ file.file.url }}">{{ file.file.name }}</a></td>
+      <td>{{ file.get_state_display }}{% if file.error %}: <span class="error">{{ file.error }}</span>{% endif %}</td>
+      <td>{{ file.read_count|default_if_none:"" }}</td>
+      <td>{{ file.gc_percent|default_if_none:"" }}</td>
+      <td>{{ file.mean_quality|default_if_none:"" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5">No files yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Upload</button>
+</form>
+{% endblock %}

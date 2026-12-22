@@ -1,0 +1,14 @@
+{% extends "samples/base.html" %}
+{% block title %}{{ run.run_id }}{% endblock %}
+{% block content %}
+<h1>{{ run.run_id }}</h1>
+<p>{{ run.instrument }}, {{ run.run_date }}</p>
+<h2>Samples</h2>
+<ul>
+  {% for sample in run.samples.all %}
+    <li><a href="{{ sample.get_absolute_url }}">{{ sample }}</a>: {{ sample.get_status_display }}</li>
+  {% empty %}
+    <li>No samples on this run.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

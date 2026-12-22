@@ -1,0 +1,14 @@
+test:
+  image: python:3.12-slim
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_DB: lims
+    POSTGRES_USER: lims
+    POSTGRES_PASSWORD: lims
+    POSTGRES_HOST: postgres
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - python manage.py makemigrations --check --dry-run
+    - python manage.py test

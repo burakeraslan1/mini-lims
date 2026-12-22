@@ -1,0 +1,10 @@
+{% extends "samples/base.html" %}
+{% block title %}New sample{% endblock %}
+{% block content %}
+<h1>New sample</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Save</button>
+</form>
+{% endblock %}

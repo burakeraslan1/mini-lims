@@ -1,0 +1,7 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16
+celery>=5.5
+redis>=5.2
+django-storages[s3]>=1.14
+psycopg[binary]>=3.2
+gunicorn>=23.0

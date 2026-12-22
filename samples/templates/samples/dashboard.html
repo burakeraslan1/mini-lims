@@ -1,0 +1,40 @@
+{% extends "samples/base.html" %}
+{% block content %}
+<h1>Samples</h1>
+<div class="summary">
+  {% for value, label, total in summary %}
+    <a href="?status={{ value }}" {% if value == status %}class="active"{% endif %}><strong>{{ total }}</strong>{{ label }}</a>
+  {% endfor %}
+</div>
+<form>
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input name="q" value="{{ query }}" placeholder="Barcode or name" aria-label="Search">
+  <select name="organism" aria-label="Organism">
+    <option value="">All organisms</option>
+    {% for name in organisms %}
+      <option {% if name == organism %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <button>Search</button>
+  <button formaction="{% url 'sample-export' %}">Export CSV</button>
+  {% if status or query or organism %}<a href="{% url 'dashboard' %}">Clear</a>{% endif %}
+</form>
+<br>
+<div class="table-wrap">
+<table>
+  <tr><th>Barcode</th><th>Name</th><th>Organism</th><th>Type</th><th>Status</th><th>Files</th></tr>
+  {% for sample in samples %}
+    <tr>
+      <td><a href="{{ sample.get_absolute_url }}">{{ sample.barcode }}</a></td>
+      <td>{{ sample.name }}</td>
+      <td>{{ sample.organism }}</td>
+      <td>{{ sample.get_sample_type_display }}</td>
+      <td>{{ sample.get_status_display }}</td>
+      <td>{{ sample.file_count }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No samples found.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
